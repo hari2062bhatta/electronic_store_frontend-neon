@@ -1,9 +1,11 @@
 import useProducts from "../hooks/useProducts";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import type { IProduct } from "../types/Product.Types";
+import { IoArrowBack } from "react-icons/io5";
 
 
 const ProductDetails = () => {
+    const navigate=useNavigate()
   const { loading, error, products } = useProducts();
   const { id } = useParams();
   console.log(id)
@@ -34,6 +36,13 @@ const ProductDetails = () => {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+           <button
+      onClick={() => navigate("/")}
+      className="mb-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-red-500"
+    >
+      <IoArrowBack size={20} />
+      Back to Home
+    </button>
       <div className="grid gap-8 rounded-xl border bg-white p-5 shadow-sm md:grid-cols-2 md:gap-12 md:p-8">
         {/* Product Image */}
         <div className="relative flex min-h-72 items-center justify-center rounded-lg bg-gray-50 p-6 sm:min-h-96">
