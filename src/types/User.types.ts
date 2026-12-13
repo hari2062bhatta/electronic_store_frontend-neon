@@ -7,7 +7,6 @@ export interface  IUser{
     confirm_password:string
     contact:string,
     address:string,
-
     role?:"User"|"Admin"
 }
 
