@@ -1,80 +1,67 @@
-
 import { FaLongArrowAltRight } from "react-icons/fa";
 import { MdOutlineLocalOffer } from "react-icons/md";
 import apple_logo from "../../assets/apple_logo.png";
 import heroimg from "../../assets/heroimgs.png";
 
-const HeroSection = () => {
+type HeroSectionProps = {
+  onShopNow?: () => void;
+};
+
+const HeroSection = ({ onShopNow }: HeroSectionProps) => {
   return (
-    <section className="relative mx-auto mt-0 w-full max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-r from-[#1e697b] to-[#8bc1dc] px-6 py-10 text-white shadow-md sm:px-10 md:py-12 lg:px-16 lg:py-14">
-
-      {/* Background Decorations */}
-      <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/5" />
-      <div className="absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-white/5" />
-
-      <div className="relative z-10 flex flex-col items-center justify-between gap-8 md:flex-row md:gap-5">
-
-        {/* Left Content */}
-        <div className="flex w-full flex-col items-center gap-5 text-center md:w-1/2 md:items-start md:text-left">
-
-          {/* Collection Badge */}
-          <div className="flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-sm">
+    <section className="relative mx-auto w-full max-w-7xl overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f3d4a] via-[#1e697b] to-[#3b8ea8] px-6 py-8 text-white shadow-lg sm:px-10 lg:px-14">
+      <div className="grid items-center gap-6 md:grid-cols-2">
+        {/* Content */}
+        <div className="flex flex-col items-center text-center md:items-start md:text-left">
+          <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
             <img
               src={apple_logo}
               alt="Apple"
-              className="h-6 w-6 object-contain"
+              className="h-5 w-5 object-contain"
             />
-            <p className="text-xs font-medium tracking-wide text-white sm:text-sm">
+            <span className="text-xs font-medium sm:text-sm">
               Electronics Collection
-            </p>
+            </span>
           </div>
 
-          {/* Heading */}
-          <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[3px] text-orange-300">
-              Upgrade Your Lifestyle
-            </p>
+          <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            Get a
+            <span className="block text-orange-300">10% off voucher</span>
+          </h1>
 
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Up to <span className="text-orange-300">10% OFF</span>
-              <br />
-              Voucher
-            </h1>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-white/85 sm:text-base">
+            Upgrade your phone, laptop and accessories with the latest
+            electronics.
+          </p>
 
-            <p className="mx-auto mt-4 max-w-sm text-sm leading-6 text-gray-200 md:mx-0 sm:text-base">
-              Discover the latest electronics and get amazing deals on your
-              favorite gadgets and accessories.
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={onShopNow}
+              className="group flex items-center gap-2 rounded-full bg-[#D95103] px-6 py-3 text-sm font-bold shadow-md transition hover:bg-[#b94502] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Shop now
+              <FaLongArrowAltRight
+                size={16}
+                className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+              />
+            </button>
+
+            <p className="flex items-center gap-1.5 text-sm text-orange-200">
+              <MdOutlineLocalOffer size={18} />
+              Limited time offer
             </p>
           </div>
-
-          {/* Offer Info */}
-          <div className="flex items-center gap-2 text-sm font-medium text-orange-200">
-            <MdOutlineLocalOffer size={19} />
-            <span>Limited Time Offer</span>
-          </div>
-
-          {/* Shop Button */}
-          <button
-            type="button"
-            className="group mt-1 flex items-center gap-3 rounded-lg bg-[#D95103] px-7 py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-orange-700 hover:shadow-xl"
-          >
-            Shop Now
-            <FaLongArrowAltRight className="transition-transform duration-300 group-hover:translate-x-2" size={18} />
-          </button>
-
         </div>
 
-        {/* Right Image */}
-        <div className="relative flex w-full items-center justify-center md:w-1/2">
-
-          <div className="absolute h-80 w-75 rounded-full bg-white/10 blur-2xl sm:h-72 sm:w-72" />
-
+        {/* Image */}
+        <div className="relative flex items-center justify-center">
+          <div className="absolute aspect-square w-3/4 rounded-full bg-white/15 blur-3xl" />
           <img
             src={heroimg}
-            alt="Electronics collection featuring a smartphone, laptop, earbuds, and smartwatch"
-            className="relative z-10 h-auto w-full max-w-[500px] object-contain drop-shadow-2xl transition-transform duration-500 hover:scale-105 sm:max-w-md lg:max-w-lg"
+            alt="Smartphone, laptop, earbuds and smartwatch"
+            className="relative max-h-64 w-full max-w-md object-contain drop-shadow-2xl sm:max-h-80"
           />
-
         </div>
       </div>
     </section>

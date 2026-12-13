@@ -1,8 +1,10 @@
-
 import { useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import useProducts from "../../hooks/useProducts";
 import ProductCard from "./ProductCard";
+
+const INITIAL_COUNT = 4;
+const GRID = "grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4";
 
 const ProductSection = () => {
   const { loading, error, products } = useProducts();
@@ -10,86 +12,73 @@ const ProductSection = () => {
 
   const displayedProducts = viewAll
     ? products
-    : products.slice(0, 4);
-
-  if (loading) {
-    return (
-      <div className="py-16 text-center text-gray-500">
-        Loading products...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="py-16 text-center text-red-500">
-        Something went wrong. Please try again.
-      </div>
-    );
-  }
+    : products.slice(0, INITIAL_COUNT);
 
   return (
-    <section className="bg-blue-200 py-14">
+    <section id="products" className="scroll-mt-20 bg-[#f1f7f9] py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* Section Header */}
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-
+        {/* Header */}
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-orange-500">
-              Our Collection
-            </p>
-
-            <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-              Popular <span className="text-orange-500">Products</span>
+            <h2 className="text-2xl font-bold text-[#0f3d4a] sm:text-3xl">
+              Popular products
             </h2>
-
-            <p className="mt-2 text-sm text-gray-500 sm:text-base">
-              Explore our most popular electronics and accessories.
+            <p className="mt-1 text-sm text-gray-600">
+              Our most-loved electronics and accessories.
             </p>
           </div>
 
-          <div className="hidden rounded-full bg-white px-5 py-2 text-sm font-medium text-gray-600 shadow-sm sm:block">
-            {products.length} Products Available
-          </div>
+          {!loading && !error && products.length > 0 && (
+            <p className="shrink-0 text-sm text-gray-500">
+              {displayedProducts.length} of {products.length}
+            </p>
+          )}
         </div>
 
-        {/* Product Grid */}
-        {displayedProducts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {loading ? (
+          <div role="status" aria-label="Loading products" className={GRID}>
+            {Array.from({ length: INITIAL_COUNT }, (_, i) => (
+              <div
+                key={i}
+                className="h-64 animate-pulse rounded-2xl bg-white motion-reduce:animate-none"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <p role="alert" className="rounded-2xl bg-white py-12 text-center text-sm text-red-600">
+            Couldn't load products. Please refresh the page.
+          </p>
+        ) : products.length === 0 ? (
+          <p className="rounded-2xl bg-white py-12 text-center text-sm text-gray-600">
+            No products available yet. Please check back later.
+          </p>
+        ) : (
+          <div className={GRID}>
             {displayedProducts.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
           </div>
-        ) : (
-          <div className="rounded-xl bg-white py-16 text-center shadow-sm">
-            <p className="text-lg font-semibold text-gray-700">
-              No products available
-            </p>
-            <p className="mt-2 text-sm text-gray-400">
-              Please check back later.
-            </p>
-          </div>
         )}
 
-        {/* View All Button */}
-        {products.length > 4 && (
-          <div className="mt-10 flex justify-center">
+        {/* View all */}
+        {!loading && !error && products.length > INITIAL_COUNT && (
+          <div className="mt-8 flex justify-center">
             <button
-              onClick={() => setViewAll(!viewAll)}
-              className="group flex items-center gap-3 rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-orange-600 hover:shadow-lg"
+              type="button"
+              onClick={() => setViewAll((prev) => !prev)}
+              aria-expanded={viewAll}
+              className="group flex items-center gap-2 rounded-full bg-[#D95103] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#b94502] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D95103]"
             >
-              {viewAll ? "Show Less" : "View All Products"}
-
+              {viewAll ? "Show less" : "View all products"}
               <FaArrowRight
-                className={`transition-transform duration-300 ${
+                size={13}
+                className={`transition-transform ${
                   viewAll ? "-rotate-90" : "group-hover:translate-x-1"
                 }`}
               />
             </button>
           </div>
         )}
-
       </div>
     </section>
   );

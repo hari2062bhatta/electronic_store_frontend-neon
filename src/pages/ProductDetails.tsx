@@ -1,113 +1,115 @@
-import useProducts from "../hooks/useProducts";
-import { useNavigate, useParams } from "react-router";
+import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FaCheck, FaShoppingCart } from "react-icons/fa";
+import { CiHeart } from "react-icons/ci";
+import { authContext } from "../context/AuthContext";
 import type { IProduct } from "../types/Product.Types";
-import { IoArrowBack } from "react-icons/io5";
+import { cartContext } from "../context/CartContext";
 
 
-const ProductDetails = () => {
-    const navigate=useNavigate()
-  const { loading, error, products } = useProducts();
-  const { id } = useParams();
-  console.log(id)
-  console.log(products)
+interface ProductCardProps {
+  product: IProduct;
+}
 
-  const product: IProduct | undefined = products?.find(
-    (item) => item.id === Number(id)
+const ProductCard = ({ product }: ProductCardProps) => {
+  const { user } = useContext(authContext)!;
+  const {addCart,getCarts}=useContext(cartContext)!
+  const navigate = useNavigate();
+  const [isAdding, setIsAdding] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
+
+  const hasDiscount = product.discount > 0;
+  const inStock = product.stock > 0;
+  const finalPrice = Math.round(
+    product.price - (product.price * product.discount) / 100
   );
-   console.log(product)
-  if (loading) {
-    return <div className="p-10 text-center">Loading product...</div>;
-  }
+  const productUrl = `/productdetails/${product.id}`;
 
-  if (error) {
-    return (
-      <div className="p-10 text-center text-red-500">
-        Something went wrong.
-      </div>
-    );
-  }
+  const handleAddToCart = async () => {
+    if (!user?.email) {
+      navigate("/login");
+      return;
+    }
 
-  if (!product) {
-    return <div className="p-10 text-center">Product not available.</div>;
-  }
-
-  const discountedPrice =
-    product.price - (product.price * product.discount) / 100;
+    setIsAdding(true);
+    try {
+      await addCart(product.id.toString());
+      setIsAdded(true);
+      setTimeout(() => setIsAdded(false), 1500);
+      await getCarts()
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-           <button
-      onClick={() => navigate("/")}
-      className="mb-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-red-500"
-    >
-      <IoArrowBack size={20} />
-      Back to Home
-    </button>
-      <div className="grid gap-8 rounded-xl border bg-white p-5 shadow-sm md:grid-cols-2 md:gap-12 md:p-8">
-        {/* Product Image */}
-        <div className="relative flex min-h-72 items-center justify-center rounded-lg bg-gray-50 p-6 sm:min-h-96">
-          {product.discount > 0 && (
-            <span className="absolute left-4 top-4 rounded bg-red-500 px-3 py-1 text-sm font-semibold text-white">
-              {product.discount}% OFF
+    <article className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition hover:shadow-lg">
+      {/* Image */}
+      <Link to={productUrl} className="block h-32 bg-gray-50 p-3 sm:h-40">
+        <img
+          src={product.img}
+          alt={product.product_name}
+          loading="lazy"
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </Link>
+
+      {hasDiscount && (
+        <span className="absolute left-2 top-2 rounded-full bg-[#D95103] px-2 py-0.5 text-[11px] font-bold text-white">
+          -{product.discount}%
+        </span>
+      )}
+
+      {/* Wishlist: connect your wishlist action here */}
+      <button
+        type="button"
+        aria-label="Add to wishlist"
+        className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-gray-600 shadow-sm transition hover:text-red-500"
+      >
+        <CiHeart size={18} />
+      </button>
+
+      {/* Details */}
+      <div className="flex flex-1 flex-col p-3">
+        <p className="truncate text-xs text-gray-500">{product.brand}</p>
+
+        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-gray-900">
+          <Link to={productUrl} className="hover:text-[#1e697b]">
+            {product.product_name}
+          </Link>
+        </h3>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="text-base font-bold text-[#0f3d4a]">
+            Rs. {finalPrice.toLocaleString()}
+          </span>
+          {hasDiscount && (
+            <span className="text-xs text-gray-400 line-through">
+              Rs. {product.price.toLocaleString()}
             </span>
           )}
-
-          <img
-            src={product.img}
-            alt={product.product_name}
-            className="max-h-80 w-full object-contain"
-          />
         </div>
 
-        {/* Product Information */}
-        <div className="flex flex-col justify-center">
-          <p className="mb-2 text-sm font-medium uppercase tracking-wide text-gray-500">
-            {product.brand}
-          </p>
-
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-            {product.product_name}
-          </h1>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="text-2xl font-bold text-gray-900">
-              Rs.{" "}
-              {product.discount > 0
-                ? discountedPrice.toFixed(0)
-                : product.price}
-            </span>
-
-            {product.discount > 0 && (
-              <span className="text-lg text-gray-400 line-through">
-                Rs. {product.price}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-5 text-sm leading-6 text-gray-600">
-            {product.description}
-          </p>
-
-          <p
-            className={`mt-5 text-sm font-medium ${
-              product.stock > 0 ? "text-green-600" : "text-red-500"
-            }`}
-          >
-            {product.stock > 0
-              ? `${product.stock} items available`
-              : "Out of stock"}
-          </p>
-
-          <button
-            disabled={product.stock <= 0}
-            className="mt-6 w-full rounded-md bg-black px-6 py-3 font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300 sm:w-auto"
-          >
-            Add to Cart
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!inStock || isAdding}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#1e697b] py-2 text-xs font-semibold text-white transition hover:bg-[#0f3d4a] disabled:cursor-not-allowed disabled:bg-gray-300"
+        >
+          {isAdded ? <FaCheck size={11} /> : <FaShoppingCart size={11} />}
+          {!inStock
+            ? "Out of stock"
+            : isAdding
+              ? "Adding..."
+              : isAdded
+                ? "Added"
+                : "Add to cart"}
+        </button>
       </div>
-    </section>
+    </article>
   );
 };
 
-export default ProductDetails;
+export default ProductCard;

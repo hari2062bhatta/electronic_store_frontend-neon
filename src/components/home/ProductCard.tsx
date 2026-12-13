@@ -1,8 +1,8 @@
-
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { FaShoppingCart } from "react-icons/fa";
+import { useContext, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaCheck, FaShoppingCart } from "react-icons/fa";
 import { CiHeart } from "react-icons/ci";
+import { cartContext } from "../../context/CartContext";
 import type { IProduct } from "../../types/Product.Types";
 
 interface ProductCardProps {
@@ -10,104 +10,95 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product }: ProductCardProps) => {
+  const { addCart } = useContext(cartContext)!;
+  const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
-  const navigate = useNavigate();
 
-  const discountedPrice =
-    product.price - (product.price * product.discount) / 100;
+  const hasDiscount = product.discount > 0;
+  const inStock = product.stock > 0;
+  const finalPrice = Math.round(
+    product.price - (product.price * product.discount) / 100
+  );
+  const productUrl = `/productdetails/${product.id}`;
+
+  const handleAddToCart = async () => {
+    setIsAdding(true);
+    try {
+      await addCart(product.id.toString());
+      setIsAdded(true);
+      setTimeout(() => setIsAdded(false), 1500);
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
   return (
-    <div className="group w-full overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-
-      {/* Product Image */}
-      <div
-        onClick={() => navigate(`/productdetails/${product.id}`)}
-        className="relative flex h-36 cursor-pointer items-center justify-center bg-gray-50 p-3 sm:h-40"
-      >
-        {/* Discount Badge */}
-        {product.discount > 0 && (
-          <span className="absolute left-2 top-2 z-10 rounded-md bg-[#D95103] px-2 py-1 text-[10px] font-semibold text-white">
-            -{product.discount}%
-          </span>
-        )}
-
-        {/* Wishlist */}
-        <button
-          type="button"
-          className="absolute right-2 top-2 z-10 rounded-full bg-white p-1.5 text-gray-500 shadow-sm transition hover:text-red-500"
-          aria-label="Add to wishlist"
-        >
-          <CiHeart size={19} />
-        </button>
-
+    <article className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition hover:shadow-lg">
+      {/* Image */}
+      <Link to={productUrl} className="block h-32 bg-gray-50 p-3 sm:h-40">
         <img
           src={product.img}
           alt={product.product_name}
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
         />
-      </div>
+      </Link>
 
-      {/* Product Details */}
-      <div className="p-3">
+      {hasDiscount && (
+        <span className="absolute left-2 top-2 rounded-full bg-[#D95103] px-2 py-0.5 text-[11px] font-bold text-white">
+          -{product.discount}%
+        </span>
+      )}
 
-        {/* Product Name */}
-        <h2
-          onClick={() => navigate(`/productdetails/${product.id}`)}
-          className="cursor-pointer truncate text-xs font-semibold text-gray-800 transition hover:text-[#0C6967] sm:text-sm"
-          title={product.product_name}
-        >
-          {product.product_name}
-        </h2>
+      {/* Wishlist: connect your wishlist action here */}
+      <button
+        type="button"
+        aria-label="Add to wishlist"
+        className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-gray-600 shadow-sm transition hover:text-red-500"
+      >
+        <CiHeart size={18} />
+      </button>
 
-        {/* Brand */}
-        <p className="mt-1 truncate text-[11px] text-gray-400">
-          {product.brand}
-        </p>
+      {/* Details */}
+      <div className="flex flex-1 flex-col p-3">
+        <p className="truncate text-xs text-gray-500">{product.brand}</p>
 
-        {/* Price */}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-[#0C6967]">
-            Rs. {product.discount > 0
-              ? discountedPrice.toFixed(0)
-              : product.price}
+        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-gray-900">
+          <Link to={productUrl} className="hover:text-[#1e697b]">
+            {product.product_name}
+          </Link>
+        </h3>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="text-base font-bold text-[#0f3d4a]">
+            Rs. {finalPrice.toLocaleString()}
           </span>
-
-          {product.discount > 0 && (
-            <span className="text-[10px] text-gray-400 line-through">
-              Rs. {product.price}
+          {hasDiscount && (
+            <span className="text-xs text-gray-400 line-through">
+              Rs. {product.price.toLocaleString()}
             </span>
           )}
         </div>
 
-        {/* Stock Status */}
-        <div className="mt-2 flex items-center gap-1">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              product.stock > 0 ? "bg-green-500" : "bg-red-500"
-            }`}
-          />
-
-          <span
-            className={`text-[10px] font-medium ${
-              product.stock > 0 ? "text-green-600" : "text-red-500"
-            }`}
-          >
-            {product.stock > 0 ? "In Stock" : "Out of Stock"}
-          </span>
-        </div>
-
-        {/* Add to Cart */}
         <button
-          disabled={product.stock <= 0}
-          // onClick={() => addToCart(product.id)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#0C6967] py-2 text-xs font-semibold text-white transition hover:bg-[#095452] disabled:cursor-not-allowed disabled:bg-gray-300"
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!inStock || isAdding}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#1e697b] py-2 text-xs font-semibold text-white transition hover:bg-[#0f3d4a] disabled:cursor-not-allowed disabled:bg-gray-300"
         >
-          <FaShoppingCart size={12} />
-          Add to Cart
+          {isAdded ? <FaCheck size={11} /> : <FaShoppingCart size={11} />}
+          {!inStock
+            ? "Out of stock"
+            : isAdding
+              ? "Adding..."
+              : isAdded
+                ? "Added"
+                : "Add to cart"}
         </button>
-
       </div>
-    </div>
+    </article>
   );
 };
 

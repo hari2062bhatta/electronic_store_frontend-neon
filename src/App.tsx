@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import { Toaster } from "react-hot-toast";
 import ProductDetails from "./pages/ProductDetails";
+import Cart from "./pages/Cart";
 
 
 const App=()=>{
@@ -16,6 +17,8 @@ const App=()=>{
       <Route path="/register" element={<Register/>}/>
       <Route path="/productdetails/:id" element={<ProductDetails/>}/>
       <Route path="/" element={<Home/>}/>
+
+      <Route path="/cart" element={<Cart/>}/>
       
    </Routes>
    

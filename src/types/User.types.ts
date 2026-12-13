@@ -1,3 +1,4 @@
+import type { IProduct } from "./Product.Types";
 
 
 export interface  IUser{
@@ -19,4 +20,19 @@ export interface IUsersApiResponse{
     success:true,
     data:IUser[],
     message?:string
+}
+
+export interface ICart{
+    id:number,
+    userId:number,
+    qty:number,
+    p_id:number,
+    product:IProduct
+    
+}
+
+export interface ApiResponse<T>{
+    success:boolean,
+    message?:string,
+    data:T
 }
