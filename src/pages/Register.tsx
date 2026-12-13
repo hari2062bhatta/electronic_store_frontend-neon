@@ -5,7 +5,7 @@ import { FaPhoneAlt } from "react-icons/fa";
 import { CiLocationOn } from "react-icons/ci";
 import logo from "../assets/logo.jpg";
 import { useState } from "react";
-import {type IUserApiResponse, type IUser } from "../types/User.types";
+import { type IUser, type IUsersApiResponse } from "../types/User.types";
 import toast from "react-hot-toast";
 import api from "../config/api";
 import { useNavigate } from "react-router";
@@ -42,7 +42,7 @@ const Register = () => {
       return;
     }
     try {
-      const response = await api.post<IUserApiResponse>("/api/user/create", {
+      const response = await api.post<IUsersApiResponse>("/api/user/create", {
         fullName: user.fullName.trim(),
         password: user.confirm_password,
         email: user.email.trim(),

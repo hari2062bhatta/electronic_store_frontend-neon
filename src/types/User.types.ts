@@ -9,9 +9,13 @@ export interface  IUser{
     address:string,
     role?:"User"|"Admin"
 }
+export interface IUserApiResponse {
+  success: boolean;
+  data: IUser;
+  message?: string;
+}
 
-
-export interface IUserApiResponse{
+export interface IUsersApiResponse{
     success:true,
     data:IUser[],
     message?:string

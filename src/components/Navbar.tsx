@@ -1,19 +1,21 @@
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { IoIosSearch } from "react-icons/io";
 import { CiHeart } from "react-icons/ci";
 import { FaShoppingCart } from "react-icons/fa";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
+import { authContext } from "../context/AuthContext";
 
 const Navbar = () => {
+  const {user}=useContext(authContext)!
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const links = [
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
-    { name: "Login", path: "/login" },
+     user?.email? { name: "Login", path: "/login" }: { name: "Logout", path: "logout" },
     { name: "Profile", path: "/profile" },
   ];
 
