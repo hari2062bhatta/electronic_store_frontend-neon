@@ -3,10 +3,12 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
+import { Toaster } from "react-hot-toast";
 
 
 const App=()=>{
    return <>
+   <Toaster position="top-center" reverseOrder={false}/>
    <Navbar/>
    <Routes>
       <Route path="/login" element={<Login/>}></Route>
