@@ -1,115 +1,197 @@
-import { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FaCheck, FaShoppingCart } from "react-icons/fa";
-import { CiHeart } from "react-icons/ci";
-import { authContext } from "../context/AuthContext";
+
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router";
+import { FaShoppingCart, FaArrowLeft, FaMinus, FaPlus } from "react-icons/fa";
+import { MdInventory2 } from "react-icons/md";
+import useProduct from "../hooks/useProducts";
 import type { IProduct } from "../types/Product.Types";
-import { cartContext } from "../context/CartContext";
 
-
-interface ProductCardProps {
-  product: IProduct;
-}
-
-const ProductCard = ({ product }: ProductCardProps) => {
-  const { user } = useContext(authContext)!;
-  const {addCart,getCarts}=useContext(cartContext)!
+const ProductDetails = () => {
+  const { loading, error, products } = useProduct();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const [isAdding, setIsAdding] = useState(false);
-  const [isAdded, setIsAdded] = useState(false);
 
-  const hasDiscount = product.discount > 0;
-  const inStock = product.stock > 0;
-  const finalPrice = Math.round(
-    product.price - (product.price * product.discount) / 100
+  const [qty, setQty] = useState(1);
+
+  const product: IProduct | undefined = products?.find(
+    (item:IProduct) => item.id === Number(id)
   );
-  const productUrl = `/productdetails/${product.id}`;
 
-  const handleAddToCart = async () => {
-    if (!user?.email) {
-      navigate("/login");
-      return;
-    }
+  if (loading) {
+    return (
+      <div className="flex min-h-96 items-center justify-center">
+        <p className="text-gray-500 animate-pulse">Loading product...</p>
+      </div>
+    );
+  }
 
-    setIsAdding(true);
-    try {
-      await addCart(product.id.toString());
-      setIsAdded(true);
-      setTimeout(() => setIsAdded(false), 1500);
-      await getCarts()
-    } catch (err) {
-      console.error("Add to cart failed:", err);
-    } finally {
-      setIsAdding(false);
-    }
-  };
+  if (error) {
+    return (
+      <div className="py-20 text-center text-red-500">
+        Unable to load product. Please try again.
+      </div>
+    );
+  }
 
-  return (
-    <article className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition hover:shadow-lg">
-      {/* Image */}
-      <Link to={productUrl} className="block h-32 bg-gray-50 p-3 sm:h-40">
-        <img
-          src={product.img}
-          alt={product.product_name}
-          loading="lazy"
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-        />
-      </Link>
-
-      {hasDiscount && (
-        <span className="absolute left-2 top-2 rounded-full bg-[#D95103] px-2 py-0.5 text-[11px] font-bold text-white">
-          -{product.discount}%
-        </span>
-      )}
-
-      {/* Wishlist: connect your wishlist action here */}
-      <button
-        type="button"
-        aria-label="Add to wishlist"
-        className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-gray-600 shadow-sm transition hover:text-red-500"
-      >
-        <CiHeart size={18} />
-      </button>
-
-      {/* Details */}
-      <div className="flex flex-1 flex-col p-3">
-        <p className="truncate text-xs text-gray-500">{product.brand}</p>
-
-        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-gray-900">
-          <Link to={productUrl} className="hover:text-[#1e697b]">
-            {product.product_name}
-          </Link>
-        </h3>
-
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-base font-bold text-[#0f3d4a]">
-            Rs. {finalPrice.toLocaleString()}
-          </span>
-          {hasDiscount && (
-            <span className="text-xs text-gray-400 line-through">
-              Rs. {product.price.toLocaleString()}
-            </span>
-          )}
-        </div>
-
+  if (!product) {
+    return (
+      <div className="py-20 text-center">
+        <h2 className="text-2xl font-bold">Product not found</h2>
         <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={!inStock || isAdding}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#1e697b] py-2 text-xs font-semibold text-white transition hover:bg-[#0f3d4a] disabled:cursor-not-allowed disabled:bg-gray-300"
+          onClick={() => navigate("/")}
+          className="mt-5 text-blue-600 hover:underline"
         >
-          {isAdded ? <FaCheck size={11} /> : <FaShoppingCart size={11} />}
-          {!inStock
-            ? "Out of stock"
-            : isAdding
-              ? "Adding..."
-              : isAdded
-                ? "Added"
-                : "Add to cart"}
+          Back to Home
         </button>
       </div>
-    </article>
+    );
+  }
+
+  const discountedPrice =
+    product.price - (product.price * product.discount) / 100;
+
+  return (
+    <section className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-10">
+
+      <div className="mx-auto max-w-6xl">
+
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="mb-7 flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-blue-600"
+        >
+          <FaArrowLeft />
+          Back
+        </button>
+
+        <div className="grid overflow-hidden rounded-2xl bg-white shadow-sm md:grid-cols-2">
+
+          {/* Product Image */}
+          <div className="relative flex min-h-80 items-center justify-center bg-white p-8 sm:min-h-[500px]">
+
+            {product.discount > 0 && (
+              <span className="absolute left-6 top-6 rounded-full bg-red-500 px-4 py-2 text-xs font-bold text-white">
+                {product.discount}% OFF
+              </span>
+            )}
+
+            <img
+              src={product.img}
+              alt={product.product_name}
+              className="max-h-[420px] w-full object-contain transition duration-500 hover:scale-105"
+            />
+          </div>
+
+          {/* Product Information */}
+          <div className="flex flex-col justify-center border-t p-6 sm:p-10 md:border-l md:border-t-0">
+
+            <p className="text-sm font-semibold uppercase tracking-widest text-blue-600">
+              {product.brand}
+            </p>
+
+            <h1 className="mt-3 text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">
+              {product.product_name}
+            </h1>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Category: {product.category}
+            </p>
+
+            {/* Price */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <span className="text-3xl font-bold text-gray-900">
+                Rs. {discountedPrice.toLocaleString("en-IN")}
+              </span>
+
+              {product.discount > 0 && (
+                <>
+                  <span className="text-lg text-gray-400 line-through">
+                    Rs. {product.price.toLocaleString("en-IN")}
+                  </span>
+                  <span className="rounded-md bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
+                    Save {product.discount}%
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="my-7 border-t border-gray-100" />
+
+            {/* Description */}
+            <h3 className="font-semibold text-gray-900">
+              Product Description
+            </h3>
+
+            <p className="mt-3 text-sm leading-7 text-gray-600">
+              {product.description}
+            </p>
+
+            {/* Stock */}
+            <div className="mt-6 flex items-center gap-2">
+              <MdInventory2 className="text-xl text-gray-500" />
+
+              <span
+                className={`text-sm font-semibold ${
+                  product.stock > 0 ? "text-green-600" : "text-red-500"
+                }`}
+              >
+                {product.stock > 0
+                  ? `${product.stock} items available`
+                  : "Out of Stock"}
+              </span>
+            </div>
+
+            {/* Quantity */}
+            <div className="mt-7">
+              <p className="mb-3 text-sm font-semibold text-gray-800">
+                Quantity
+              </p>
+
+              <div className="flex w-fit items-center overflow-hidden rounded-lg border border-gray-200">
+                <button
+                  disabled={qty <= 1}
+                  onClick={() => setQty((prev) => prev - 1)}
+                  className="p-3 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                >
+                  <FaMinus size={12} />
+                </button>
+
+                <span className="min-w-12 text-center font-semibold">
+                  {qty}
+                </span>
+
+                <button
+                  disabled={qty >= product.stock}
+                  onClick={() => setQty((prev) => prev + 1)}
+                  className="p-3 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                >
+                  <FaPlus size={12} />
+                </button>
+              </div>
+            </div>
+
+            {/* Add to Cart */}
+            <button
+              disabled={product.stock <= 0}
+              onClick={() => {
+                // Connect your addToCart function here.
+                console.log("Product:", product.id, "Quantity:", qty);
+              }}
+              className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-blue-600 px-6 py-4 font-semibold text-white shadow-md transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-300"
+            >
+              <FaShoppingCart />
+              Add to Cart
+            </button>
+
+            <p className="mt-4 text-center text-xs text-gray-400">
+              Quality products at the best prices.
+            </p>
+
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 
-export default ProductCard;
+export default ProductDetails;
