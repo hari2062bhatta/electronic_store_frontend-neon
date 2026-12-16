@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router";
 import { cartContext } from "../context/CartContext";
+import api from "../config/api"
 import {
   FaTrash,
   FaPlus,
@@ -22,8 +23,18 @@ const Cart = () => {
   );
 
   const createOrder = async () => {
-    // Connect your payment/create-order API here.
-    // After successful order creation:
+      try{
+        const response =await api.post ("/api/order/createorder",{
+          cart:carts,
+        })
+        if(response.data.success){
+          
+        }
+
+      }
+      catch(err){
+
+      }
     // navigate("/payment", { state: { data, totalAmount } });
   };
 
@@ -177,6 +188,7 @@ const Cart = () => {
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500">
                 <FaLock size={10} className="text-green-600" />
                 Secure checkout
+
               </p>
             </div>
           </div>
